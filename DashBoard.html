@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tableau de bord — Caisse</title>
+  <link rel="stylesheet" href="DashBoard.css">
+</head>
+
+
+<body>
+  <div class="container">
+    <header>
+      <div class="logo" aria-hidden="true">
+        <!-- Logo SVG bleu marine -->
+        <svg viewBox="0 0 24 24" role="img" aria-label="Logo caisse">
+          <path d="M3 7h18v2H3V7zm0 4h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8zm4 2v6h10v-6H7zm1-9h8l1 3H7l1-3z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Gestion des commandes — Caisse</h1>
+        <div class="sub">Réception et suivi en temps réel des commandes</div>
+      </div>
+    </header>
+
+    <!-- METRICS TOP -->
+    <div class="metrics" id="metrics">
+      <div class="metric" data-metric="total">
+        <div class="icon" title="Commandes reçues">
+          <svg viewBox="0 0 24 24"><path d="M20 7H4V5h16v2zm0 4H4v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8zM7 3h10l1 2H6l1-2z"/></svg>
+        </div>
+        <div>
+          <div class="label">Commandes reçues (total)</div>
+          <div class="muted">Cumul journalier</div>
+        </div>
+        <div class="value" id="metric-total">0</div>
+      </div>
+      <div class="metric" data-metric="pending">
+        <div class="icon" title="En attente de réponse"><svg viewBox="0 0 24 24"><path d="M12 22a9 9 0 1 1 0-18 9 9 0 0 1 0 18zm1-9.59V7h-2v7h6v-2h-4z"/></svg></div>
+        <div>
+          <div class="label">En attente de réponse</div>
+          <div class="muted">À traiter</div>
+        </div>
+        <div class="value" id="metric-pending">0</div>
+      </div>
+      <div class="metric" data-metric="preparing">
+        <div class="icon" title="En préparation"><svg viewBox="0 0 24 24"><path d="M3 3h18v2H3zM4 7h16l-2 12H6L4 7zm6 3v6h2v-6h-2z"/></svg></div>
+        <div>
+          <div class="label">En préparation</div>
+          <div class="muted">En cours en cuisine</div>
+        </div>
+        <div class="value" id="metric-preparing">0</div>
+      </div>
+      <div class="metric" data-metric="completed">
+        <div class="icon" title="Terminées"><svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+        <div>
+          <div class="label">Terminées</div>
+          <div class="muted">Servies / payées</div>
+        </div>
+        <div class="value" id="metric-completed">0</div>
+      </div>
+      <div class="metric" data-metric="oos">
+        <div class="icon" title="Rupture de stock"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm0 4.84L19.53 19H4.47L12 6.84zM11 10h2v5h-2v-5zm0 6h2v2h-2v-2z"/></svg></div>
+        <div>
+          <div class="label">Rupture de stock</div>
+          <div class="muted">Indisponibles</div>
+        </div>
+        <div class="value" id="metric-oos">0</div>
+      </div>
+    </div>
+
+    <!-- BOARD: Commandes reçues (pilotage) -->
+    <section class="board" id="board-received">
+      <div class="section-card">
+        <div class="section-title">
+          <h2>Commandes reçues (base)</h2>
+          <span class="badge"><span id="count-received">0</span> en file</span>
+        </div>
+        <div class="filters">
+          <div class="group">
+            <input id="search-received" type="search" placeholder="Rechercher par table ou plat…" />
+          </div>
+          <div class="group">
+            <label class="muted">Date</label>
+            <select id="date-filter-received">
+              <option value="all">Tout</option>
+              <option value="today">Aujourd'hui</option>
+              <option value="last60">Dernières 60 min</option>
+            </select>
+          </div>
+          <button class="pill" id="refresh-received" aria-pressed="false">Rafraîchir</button>
+        </div>
+        <div class="orders" id="list-received"></div>
+      </div>
+    </section>
+
+    <!-- Autres sections -->
+    <section class="board" id="board-preparing">
+      <div class="section-card">
+        <div class="section-title">
+          <h2>Commandes en préparation</h2>
+          <span class="badge"><span id="count-preparing">0</span> actives</span>
+        </div>
+        <div class="filters">
+          <input id="search-preparing" type="search" placeholder="Rechercher…" />
+          <select id="date-filter-preparing">
+            <option value="all">Tout</option>
+            <option value="today">Aujourd'hui</option>
+            <option value="last60">Dernières 60 min</option>
+          </select>
+        </div>
+        <div class="orders" id="list-preparing"></div>
+      </div>
+    </section>
+
+    <section class="board" id="board-completed">
+      <div class="section-card">
+        <div class="section-title">
+          <h2>Commandes terminées</h2>
+          <span class="badge"><span id="count-completed">0</span> servies</span>
+        </div>
+        <div class="filters">
+          <input id="search-completed" type="search" placeholder="Rechercher…" />
+          <select id="date-filter-completed">
+            <option value="all">Tout</option>
+            <option value="today">Aujourd'hui</option>
+            <option value="last60">Dernières 60 min</option>
+          </select>
+        </div>
+        <div class="orders" id="list-completed"></div>
+      </div>
+    </section>
+
+    <section class="board" id="board-oos">
+      <div class="section-card">
+        <div class="section-title">
+          <h2>Rupture de stock</h2>
+          <span class="badge"><span id="count-oos">0</span> refusées</span>
+        </div>
+        <div class="filters">
+          <input id="search-oos" type="search" placeholder="Rechercher…" />
+          <select id="date-filter-oos">
+            <option value="all">Tout</option>
+            <option value="today">Aujourd'hui</option>
+            <option value="last60">Dernières 60 min</option>
+          </select>
+        </div>
+        <div class="orders" id="list-oos"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Drawer detail -->
+  <aside class="drawer" id="drawer">
+    <button class="btn ghost close" id="close-drawer">Fermer ✕</button>
+    <div>
+      <h3 id="drawer-title">Commande</h3>
+      <div class="muted" id="drawer-sub">—</div>
+    </div>
+    <div class="items" id="drawer-items"></div>
+    <div>
+      <div class="totals"><strong>Total</strong> <strong id="drawer-total">0 FCFA</strong></div>
+      <div class="muted" id="drawer-note"></div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast">Réponse envoyée au client ✔</div>
+
+
+  <footer class="footer">
+    Restaurant l'orientale - Dakar
+  </footer>
+<script src="DashBoard.js"></script>
+</body>
+</html>

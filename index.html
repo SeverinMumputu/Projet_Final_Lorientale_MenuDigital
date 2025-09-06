@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L’Orientale — Menu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===== Header ===== -->
+  <header>
+    <div class="brand">
+      <div class="brand-name">L’orientale</div>
+      <div class="badge-pill">Menu digital</div>
+    </div>
+    
+    <!-- Historique -->
+<button id="openHistory" class="cart-btn" aria-label="Historique des commandes">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h12v2H3v-2z"/>
+  </svg>
+  <span id="historyCount" class="cart-count">0</span>
+</button>
+
+
+    <div class="header-actions">
+      <!-- Commandes en cours -->
+      <button id="openOrders" class="cart-btn" aria-label="Commandes en cours">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v2H3V7zm2 4h14l-1.2 7.2A2 2 0 0 1 15.82 20H8.18a2 2 0 0 1-1.98-1.8L5 11zM9 4h6v2H9V4z"/></svg>
+        <span id="ordersCount" class="cart-count">0</span>
+      </button>
+
+      <!-- Panier -->
+      <button id="openCart" class="cart-btn" aria-label="Ouvrir le panier">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h-2l-1 2h2l3.6 7.59-1.35 2.45A2 2 0 0 0 10 18h8v-2h-7.42a.25.25 0 0 1-.22-.37L11.1 14h5.45a2 2 0 0 0 1.8-1.1l3.1-6.2A1 1 0 0 0 20.6 5H7.42L7 4zM7 20a2 2 0 1 0 .001-3.999A2 2 0 0 0 7 20zm10 0a2 2 0 1 0 .001-3.999A2 2 0 0 0 17 20z"/></svg>
+        <span id="cartCount" class="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== Main ===== -->
+  <main>
+    <!-- Filtres type Netflix -->
+    <nav id="filters" class="filters" aria-label="Catégories de plats"></nav>
+    <!-- Grille des plats -->
+    <section id="grid" class="grid" aria-live="polite"></section>
+  </main>
+
+  <!-- ===== Overlay + Cart Drawer ===== -->
+  <div id="overlay" class="overlay" aria-hidden="true"></div>
+
+  <aside id="cartDrawer" class="cart-drawer" aria-label="Panier">
+    <div class="cart-head">
+      <div class="cart-title">Votre panier</div>
+      <button id="closeCart" class="close-x" aria-label="Fermer">&times;</button>
+    </div>
+    <div id="cartList" class="cart-list"></div>
+
+    <div id="cartSummary" class="cart-summary">
+      <span>Total</span>
+      <span id="totalPrice">0 F CFA</span>
+    </div>
+
+    <div class="cart-footer">
+      <!-- Champ global masqué pour respecter le nouveau comportement (commentaires par plat) -->
+      <label for="orderNote" id="orderNoteLabel" style="display:none">Commentaire (facultatif)</label>
+      <textarea id="orderNote" placeholder="Ex: sans oignons, peu épicé..." style="display:none"></textarea>
+
+      <div id="accompBlock" style="display:none">
+        <div id="accompTitle" class="accomp-title">🍽️ Accompagnements à choisir <span class="accomp-sub">(cliquez une image pour sélectionner – 1 seul)</span></div>
+        <div id="accompGrid" class="accomp-grid"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-ghost" id="cancelOrder">Annuler</button>
+        <button class="btn btn-primary" id="validateOrder">Valider</button>
+        <button class="btn btn-ghost" id="addMore">Ajouter un plat</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Orders Drawer (Commandes en cours) ===== -->
+  <aside id="ordersDrawer" class="orders-drawer" aria-label="Commandes en cours">
+    <div class="cart-head">
+      <div class="cart-title">Commandes en cours
+        <p class="explicationCommande">Suivez et restez informé de l'état ainsi que de l'évolution de vos commandes.</p>
+      </div>
+      <button id="closeOrders" class="close-x" aria-label="Fermer">&times;</button>
+    </div>
+    <div id="ordersList" class="cart-list"></div>
+    <div class="cart-footer">
+      <button class="btn btn-primary" id="newOrderBtn">Faire une nouvelle commande</button>
+    </div>
+  </aside>
+
+  <!-- Popup résumé -->
+  <div id="popup-resume" class="popup-overlay" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
+    <div class="popup-content">
+      <h2 id="resumeTitle">Résumé de votre commande</h2>
+      <div id="resume-details"></div>
+      <p style="margin-top:8px"><b>Table :</b> <span id="table-number">00</span></p>
+      <div class="popup-actions">
+        <button class="btn-cancel" onclick="cancelCommande()">Annuler</button>
+        <button class="btn-confirm" onclick="confirmCommande()">Confirmer la commande</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- (Conservé mais non utilisé directement) Popup explicatif & Progress central -->
+  <div id="popup-infoCommande" class="popup-overlay" style="display:none">
+    <div class="popup-content">
+      <h2>État de votre commande</h2>
+      <p>Restez informé de la préparation de votre commande</p>
+      <button class="btn-confirm_2" onclick="/* réservé */ void 0">Je suis ma commande</button>
+    </div>
+  </div>
+
+ 
+ <script src="script.js"defer></script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Validation Commande</title>
+  <style>
+    body {
+      font-family: 'Georgia', serif;
+      background: #fff;
+      color: #0b3b66;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Popup résumé */
+    .popup-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .popup-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      width: 400px;
+      max-height: 80vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .popup-content h2 {
+      color: #0b3b66;
+      margin-bottom: 15px;
+    }
+
+    .popup-content button {
+      margin: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-confirm {
+      background: #0b3b66;
+      color: #fff;
+    }
+    .btn-cancel {
+      background: #ccc;
+    }
+
+    /* Progress circle */
+    .progress-container {
+      display: none;
+      text-align: center;
+      margin-top: 50px;
+
+    }
+
+    .circle {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 10px solid #e0e0e0;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .circle-inner {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 10px solid #0b3b66;
+      animation: rotate 6s linear infinite;
+    }
+
+    .circle-text {
+      position: absolute;
+      font-size: 14px;
+      color: #0b3b66;
+      font-weight: bold;
+      text-align: center;
+      width: 100px;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Bouton Valider -->
+  <button onclick="openResume()">Valider la commande</button>
+
+  <!-- Popup résumé -->
+  <div id="popup-resume" class="popup-overlay">
+    <div class="popup-content">
+      <h2>Résumé de votre commande</h2>
+      <div id="resume-details"></div>
+      <p><b>Table :</b> <span id="table-number">A12</span></p>
+      <button class="btn-confirm" onclick="confirmCommande()">Confirmer la commande</button>
+      <button class="btn-cancel" onclick="cancelCommande()">Annuler</button>
+    </div>
+  </div>
+
+  <!-- Progression circulaire -->
+  <div id="progress" class="progress-container">
+    <div class="circle">
+      <div class="circle-inner"></div>
+      <div class="circle-text" id="progress-text">Attente de confirmation</div>
+    </div>
+  </div>
+
+<script>
+ {
+  category: "Petit Déjeuner",
+  dishes: [
+    { name: "Moussabaha", price: "5 000 FCFA", desc: "Purée de pois chiches et pois chiches tièdes.", img: "", accompText: "", accomp: [] },
+    { name: "Foul", price: "5 000 FCFA", desc: "Purée de fèves et pois chiches et citron", img: "", accompText: "", accomp: [] },
+    { name: "Fateh Homos", price: "5 000 FCFA", desc: "Pain grillé, yaourt et pois chiches.", img: "", accompText: "", accomp: [] },
+    { name: "Moussabaha", price: "5 000 FCFA", desc: "Purée de pois chiches et pois chiches tièdes.", img: "", accompText: "", accomp: [] },
+    { name: "Fatéte viande", price: "5 500 FCFA", desc: "Pain grillé, yaourt et pois chiches.", img: "", accompText: "", accomp: [] },
+    { name: "Omelette nature", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Omelette au fromage", price: "4 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Omelette aux champignons", price: "4 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Omelette à la viande", price: "5 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Omelette espagnole", price: "5 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Labné", price: "4 500 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+
+{
+  category: "Starters du Chef",
+  dishes: [
+    { name: "Dynamit Shrimp", price: "5 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Cheese ball (5 pièces)", price: "4 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Mozzarela sticks (5 pièces)", price: "5 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Crevettes panées (5 pièces)", price: "5 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+
+{
+  category: "Manaiches",
+  dishes: [
+    { name: "Manaiche au zaatar", price: "2 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche Mozzarella", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche Mozzarella et thym", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche Akawi", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche aux deux fromages", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche Mozzarella et Jambon de boeuf", price: "4 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche à la viande", price: "4 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche Mozzarella et viande", price: "4 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche aux légumes", price: "2 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche kéchéke", price: "2 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche labné", price: "2 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Manaiche doublex", price: "2 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "MezzeFrroid",
+  dishes: [
+    { name: "Homos", price: "4 500 FCFA", desc: "Purée de pois chiches à la crème sésame.", img: "", accompText: "", accomp: [] },
+    { name: "Homos orientale", price: "4 500 FCFA", desc: "Purée de pois chiches à la crème sésame.", img: "", accompText: "", accomp: [] },
+    { name: "Homos pesto", price: "5 000 FCFA", desc: "Purée de pois chiches à la crème sésame, pesto.", img: "", accompText: "", accomp: [] },
+    { name: "Homos beiruti", price: "4 500 FCFA", desc: "Purée de pois chiches à la crème sésame, persil, épices.", img: "", accompText: "", accomp: [] },
+    { name: "Moutabal", price: "4 500 FCFA", desc: "Purée d'aubergines à la crème sésame.", img: "", accompText: "", accomp: [] },
+    { name: "Baba ghanouj", price: "4 500 FCFA", desc: "Purée d'aubergines à la crème sésame.", img: "", accompText: "", accomp: [] },
+    { name: "Feuilles des vignes", price: "4 500 FCFA", desc: "Farcies aux riz et légumes.", img: "", accompText: "", accomp: [] },
+    { name: "Aubergines à la mélasse de grénadine", price: "4 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Lahmé madoua", price: "6 500 FCFA", desc: "Tartare de viande.", img: "", accompText: "", accomp: [] },
+    { name: "Fraké", price: "6 000 FCFA", desc: "Viande crue pilée, blé concassé.", img: "", accompText: "", accomp: [] },
+    { name: "Kibbé niyyé", price: "6 000 FCFA", desc: "Viande crue pilée aux épices.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "MezzeChaud",
+  dishes: [
+    { name: "Sojok", price: "5 000 FCFA", desc: "Saucisses de viande de boeuf épicées.", img: "", accompText: "", accomp: [] },
+    { name: "Makanik", price: "5 000 FCFA", desc: "Merguez épicées à l'orientale.", img: "", accompText: "", accomp: [] },
+    { name: "Roulé au fromage(5 pièces)", price: "5 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Fatayer Viande(5 pièces)", price: "4 000 FCFA", desc: "Purée d'aubergines et la crème de sésame.", img: "", accompText: "", accomp: [] },
+    { name: "Fatayer épinards(5 pièces)", price: "4 500 FCFA", desc: "Saucisses de viande de boeuf épicées.", img: "", accompText: "", accomp: [] },
+    { name: "Batata harra", price: "4 000 FCFA", desc: "Pomme de terre sautées aux épices.", img: "", accompText: "", accomp: [] },
+    { name: "Kibbés frits(5 pièces)", price: "4 500 FCFA", desc: "Croquettes de blé concassé à la viande.", img: "", accompText: "", accomp: [] },
+    { name: "Homos à la viande", price: "6 000 FCFA", desc: "Purée de pois chiches à la crème sésame et viande hachée.", img: "", accompText: "", accomp: [] },
+    { name: "Haloum grillé", price: "6 500 FCFA", desc: "Fromage oriental grillé.", img: "", accompText: "", accomp: [] },
+    { name: "Arayés viande", price: "6 000 FCFA", desc: "Pain libanais grillé farci à la viande.", img: "", accompText: "", accomp: [] },
+    { name: "Falafels (5 pièces)", price: "4 000 FCFA", desc: "Boulettes de pois chiches et légumes.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+
+{
+  category: "Salades",
+  dishes: [
+    { name: "Taboulet", price: "5 000 FCFA", desc: "Iceberg, Persil, Blé concasse, Tomates, Menthe, Oignons, Huile d'olive et Citron.", img: "", accompText: "", accomp: [] },
+    { name: "Fatouche", price: "5 000 FCFA", desc: "Iceberg de crudités au sumac et pain grillé.", img: "", accompText: "", accomp: [] },
+    { name: "Salade césar", price: "5 500 FCFA", desc: "Iceberg, poulet, parmesan, croutons, sauce césar aux anchois.", img: "", accompText: "", accomp: [] },
+    { name: "Salade grecque", price: "5 000 FCFA", desc: "Iceberg, Tomate, Poivrons, Feta, Concombres, olives noires, Sauce vinaigrette.", img: "", accompText: "", accomp: [] },
+    { name: "Salade avocats aux crevettes", price: "6 500 FCFA", desc: "Iceberg, crevettes, avocats et sauce cocktail.", img: "", accompText: "", accomp: [] },
+    { name: "Crabe salade", price: "6 500 FCFA", desc: "Iceberg, Concombre, Carotte, Avocat, Champignon, Mangue, Sauce Thai à l'orange.", img: "", accompText: "", accomp: [] },
+    { name: "Salade orientale", price: "7 000 FCFA", desc: "Iceberg, Quinoa, Poulet grillé, Tomate cerise, Concombre, Avocat, Raisin sec, Roquette, Amendes grillées, Sauce Balsamic.", img: "", accompText: "", accomp: [] },
+    { name: "Salade Thai", price: "9 000 FCFA", desc: "Steak viande grillé, Iceberg, Avocat, Carotte, Pomme, Tomate cerise, Sauce Thai.", img: "", accompText: "", accomp: [] },
+    { name: "Asian salade", price: "9 000 FCFA", desc: "Blanc de poulet, Iceberg, Avocat, Tomate, Cerise, Concombre, Sauce Asian.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Spéciales Wings",
+  dishes: [
+    { name: "Ailes de poulet panées", price: "7 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "BBQ Wings", price: "7 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Provencal Wings", price: "7 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Ailes de poulets grillées", price: "7 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Riz",
+  dishes: [
+    { name: "Riz à la viande", price: "7 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Riz au poulet", price: "6 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Pizzas",
+  dishes: [
+    { name: "Reine", price: "6 500 FCFA", desc: "Sauce tomate, Jambon de Boeuf, Champignons, Mozzarella, Olives noires.", img: "", accompText: "", accomp: [] },
+    { name: "Margarita", price: "5 500 FCFA", desc: "Sauce tomate, Mozzarela, Olives noires.", img: "", accompText: "", accomp: [] },
+    { name: "Végétarienne", price: "6 000 FCFA", desc: "Sauce tomate, Champignons, Courgettes, Oignons, Poivres, Mais.", img: "", accompText: "", accomp: [] },
+    { name: "La neptune", price: "6 000 FCFA", desc: "Sauce tomate, thon, Fromage, Capres.", img: "", accompText: "", accomp: [] },
+    { name: "L'Orientale", price: "6 500 FCFA", desc: "Sauce tomate, Sojjok, Tomates, Mozzarela.", img: "", accompText: "", accomp: [] },
+    { name: "La fermière", price: "8 000 FCFA", desc: "Sauce tomate, Poulet, Fromage, Olives.", img: "", accompText: "", accomp: [] },
+    { name: "La crustacée", price: "5 500 FCFA", desc: "Sauce tomate, Crevettes, Oignons, Fromage, Olives.", img: "", accompText: "", accomp: [] },
+    { name: "La 4Fromages", price: "8 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Pizza au brie", price: "9 000 FCFA", desc: "Base crème, Figue sèche, Roquette, Brie, Mozzarela, Miel.", img: "", accompText: "", accomp: [] },
+    { name: "Pizza Burata", price: "10 000 FCFA", desc: "Sauce tomate, Roquette, Burata.", img: "", accompText: "", accomp: [] },
+    { name: "Pizza aux fruits de mer", price: "9 000 FCFA", desc: "Crevette, calamar, Moule, Sauce tomate, Mozzarella.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Pâtes",
+  dishes: [
+    { name: "Tagliatelles Contadina", price: "7 000 FCFA", desc: "Poulet, Crème fraiche, Champignons, Parmesan.", img: "", accompText: "", accomp: [] },
+    { name: "Tagliatelles Pescatore", price: "7 500 FCFA", desc: "Poulet, Crème fraiche, Champignons, Parmesan.", img: "", accompText: "", accomp: [] },
+    { name: "Penne à l'arrabiata", price: "5 000 FCFA", desc: "Avec sauce tomate piquante, Olives noires, Basilic.", img: "", accompText: "", accomp: [] },
+    { name: "Spaghettis Pomodoro", price: "5 500 FCFA", desc: "Tomates fraiches, Ail, Huile d'olive.", img: "", accompText: "", accomp: [] },
+    { name: "Spaghettis Bolognaise", price: "6 000 FCFA", desc: "Viande de boeuf et légumes.", img: "", accompText: "", accomp: [] },
+    { name: "Lasagnes", price: "6 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Spaghettis", price: "6 000 FCFA", desc: "Sauce tomate, crevettes, Gambas, Moule, Calamar.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Burgers du Chef",
+  dishes: [
+    { name: "Truffle Burger", price: "7 000 FCFA", desc: "Viande hachée pur boeuf 130 G, Sauce Mayo à la truffe, Laitue, Cheddar.", img: "", accompText: "", accomp: [] },
+    { name: "Swiss Burger", price: "7 000 FCFA", desc: "Viande hachée pur boeuf 130G, Champignons frais, Oignons caramélisé, Fromage Swiss.", img: "", accompText: "", accomp: [] },
+    { name: "Smoked Turkey Burger", price: "6 500 FCFA", desc: "Viande hachée pur boeuf 130G, Mayonnaise, Laitue, Tomate, Dinde fumé, Cheddar.", img: "", accompText: "", accomp: [] },
+    { name: "Crispy Spicy Burger", price: "6 500 FCFA", desc: "Blanc de poulet pané, Mayonnaise épicé, Moutarde au miel, Laitue, Cheddar.", img: "", accompText: "", accomp: [] },
+    { name: "Chicken Mexican Burger", price: "6 500 FCFA", desc: "Blanc de poulet grillé, Mayonnaise, Laitue, Tomate, Avocat, Cheddar, Jalapenos.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Burgers à l'assiette",
+  dishes: [
+    { name: "American Cheese", price: "5 000 FCFA", desc: "Viande, Mayonnaise, Oeuf, Cornichons, Tomate, Oignons, Sauce Cocktail, Salade.", img: "", accompText: "", accomp: [] },
+    { name: "Burger complet", price: "5 000 FCFA", desc: "Viande, Mayonnaise, Oeuf, Cornichons, Tomate, Oignons, Sauce Cocktail, Salade.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Plats volailles",
+  dishes: [
+    { name: "1/2 Poulet Desossé", price: "7 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Poulet Desossé Entier", price: "14 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Poulet Florida", price: "7 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Poulet Mexicain", price: "7 500 FCFA", desc: "Blanc de poulet, Poivrons, Oignons au grill, Fromage.", img: "", accompText: "", accomp: [] },
+    { name: "Poulet Crispy", price: "7 500 FCFA", desc: "Escalope de poulet pané, Salade de choux, Cornichons, Sauce cocktail.", img: "", accompText: "", accomp: [] },
+    { name: "Poulet Francisco", price: "7 500 FCFA", desc: "Escalope de poulet, Salade de choux, Salade, Tomates, Fromage, Mayonnaise.", img: "", accompText: "", accomp: [] },
+    { name: "Poulet Fajita", price: "7 500 FCFA", desc: "Escalope de poulet, Salade, Sauce Avocat, Fromage.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Plats viandes",
+  dishes: [
+    { name: "Steak Sab", price: "7 500 FCFA", desc: "Emincé de Boeuf, Champignons, Mozzarela.", img: "", accompText: "", accomp: [] },
+    { name: "Steak Florida", price: "7 500 FCFA", desc: "Emincé de boeuf, Crème fraiche, Oignons, Cheddar.", img: "", accompText: "", accomp: [] },
+    { name: "Steak Philadelphia", price: "7 500 FCFA", desc: "Emincé de boeuf, Poivrons, Oignons, Tomates au grill, Fromage.", img: "", accompText: "", accomp: [] },
+    { name: "Chawarma viande", price: "7 500 FCFA", desc: "Persil, Oignons, Tomates, Sauce toractor.", img: "", accompText: "", accomp: [] },
+    { name: "Filet de boeuf au grill", price: "12 000 FCFA", desc: "Emincé de boeuf, Poivrons, Oignons, Tomates au grill, Fromage.", img: "", accompText: "", accomp: [] },
+    { name: "Quessadillas Cheese Steak", price: "7 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Tomahauwk", price: "45 000 FCFA", desc: "Côte de boeuf importée, légumes sautés, Widges, Sauce champignons.", img: "", accompText: "", accomp: [] },
+    { name: "L'entrecôte", price: "40 000 FCFA", desc: "Entrecôte de boeuf importée, légumes sautés, Widges, Sauce aux poivres.", img: "", accompText: "", accomp: [] },
+    { name: "Lahme Fakhara", price: "9 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Grillades",
+  dishes: [
+    { name: "Brochette de viande", price: "8 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Brochette Taouk", price: "8 500 FCFA", desc: "Poulet mariné aux épices et citron.", img: "", accompText: "", accomp: [] },
+    { name: "Brochette Kafta", price: "7 500 FCFA", desc: "Viande hachée aux persils et oignons.", img: "", accompText: "", accomp: [] },
+    { name: "Brochette Mixte", price: "8 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "1/2 Poulet au feu de bois", price: "7 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Poulet entier au feu de bois", price: "14 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Poulet à la broche", price: "14 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Poissons et Crustacés",
+  dishes: [
+    { name: "Filet de poisson au grill", price: "12 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Gambas au grill", price: "12 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Sandwiches à l'assiette",
+  dishes: [
+    { name: "L'oriental", price: "5 500 FCFA", desc: "Poulet pané, Dinde, Fromage, Salade verte, Champignons, Cheddar, Tomates.", img: "", accompText: "", accomp: [] },
+    { name: "Le Florida Poulet", price: "5 000 FCFA", desc: "Poulet, Crème fraiche, Oignons grillés, Cheddar.", img: "", accompText: "", accomp: [] },
+    { name: "Le Florida Viande", price: "5 000 FCFA", desc: "Viande, Crème fraiche, Oignons grillés, Cheddar.", img: "", accompText: "", accomp: [] },
+    { name: "Le Fajita Poulet", price: "5 000 FCFA", desc: "Poulet, Oignons, Poivres grillés, Champignons, Fromage, Pain français.", img: "", accompText: "", accomp: [] },
+    { name: "Le Steak Sab", price: "5 000 FCFA", desc: "Viande, Champignons, Oignons grillés, Fromage.", img: "", accompText: "", accomp: [] },
+    { name: "Le maria poulet", price: "5 000 FCFA", desc: "Poulet, Oignons, Poivrons grillés, Mozzarella, Cheddar, Pain tortilla.", img: "", accompText: "", accomp: [] },
+    { name: "Le maria viande", price: "5 000 FCFA", desc: "Viande, Oignons, Poivrons grillés, Mozzarella, Cheddar, Pain tortilla.", img: "", accompText: "", accomp: [] },
+    { name: "Le Boucher", price: "6 000 FCFA", desc: "Filet de boeuf, Salade, Tomates, Oeuf, Mozzarella, Dinde, Sauce cocktail et sauce avocat.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Desserts",
+  dishes: [
+    { name: "Assiette de profitéroles (4pcs)", price: "4 000 FCFA", desc: "Crème patisserie à la glace, Nutella, pistache, Choco blanc.", img: "", accompText: "", accomp: [] },
+    { name: "Assiette à partager", price: "8 000 FCFA", desc: "2 pcs profitérole à la crème fraiche, 4 pcs Brownie, 4 pcs mini pain perdu, mini gauffre, nutella.", img: "", accompText: "", accomp: [] },
+    { name: "Brownie sticks", price: "4 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Croissant glacé", price: "5 500 FCFA", desc: "Croissant glacé, Sauce vanille, Sauce pistache, Nutella.", img: "", accompText: "", accomp: [] },
+    { name: "Pain perdu", price: "4 000 FCFA", desc: "Sauce vanille, Caramel, 1 boule de glace.", img: "", accompText: "", accomp: [] },
+    { name: "Spéciale orientale", price: "6 500 FCFA", desc: "Crêpe, profitérole à la crème chantilly, Nutella.", img: "", accompText: "", accomp: [] },
+    { name: "Fondant au chocolat", price: "5 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Fondant au caramel", price: "5 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Gauffres",
+  dishes: [
+    { name: "Gauffre aux snickers", price: "5 500 FCFA", desc: "Crème chantilly, Cacahuète, Caramel, Nutella.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Pancakes",
+  dishes: [
+    { name: "Pancake gourmand", price: "6 000 FCFA", desc: "Crème chantilly, cacahuète, Caramel, Nutella.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+
+{
+  category: "Crêpes",
+  dishes: [
+    { name: "Crêpe gourmand", price: "6 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Brownie crêpe", price: "5 500 FCFA", desc: "Brownie, Nutella, Choco noir et blanc.", img: "", accompText: "", accomp: [] },
+    { name: "New Fettucini", price: "6 000 FCFA", desc: "Crêpe, 3 chocos, Marshmallow, Brownie, Chantilly, Noisette, Nutella.", img: "", accompText: "", accomp: [] },
+    { name: "Fettucini au cacao", price: "5 500 FCFA", desc: "Crêpe au cacao, brownie, Chantilly, Noisette, Nutella.", img: "", accompText: "", accomp: [] },
+    { name: "Crêpe glacée à la pistache", price: "5 500 FCFA", desc: "Crêpe au cacao, Glace à la pistache, Nutella, Pistache.", img: "", accompText: "", accomp: [] },
+    { name: "Crêpe aux cookies", price: "6 000 FCFA", desc: "crêpe, Cookies concassés, Nutella.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Milkshakes",
+  dishes: [
+    { name: "Classique", price: "3 000 FCFA", desc: "Vanille, Chocolat ou Fraise.", img: "", accompText: "", accomp: [] },
+    { name: "Banane", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Nutella", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Kinder", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Oréo", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Mars", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Bounty", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Protéiné", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Cocktails du Chef",
+  dishes: [
+    { name: "Le Pink Banana", price: "4 500 FCFA", desc: "Mangue, Fraise, Banane et Lait.", img: "", accompText: "", accomp: [] },
+    { name: "Salade de fruits frais", price: "4 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Fresh Fruits Cocktails", price: "5 000 FCFA", desc: "Jus de mangue, Fraise, Achta, Pistache et Miel.", img: "", accompText: "", accomp: [] },
+    { name: "L’avocado", price: "5 500 FCFA", desc: "Avocat, Achata, Amandes, Miel et Pistaches.", img: "", accompText: "", accomp: [] },
+    { name: "Le Banana", price: "4 000 FCFA", desc: "Banane, Lait et Miel.", img: "", accompText: "", accomp: [] },
+    { name: "L’Oriental", price: "5 500 FCFA", desc: "Jus de fraises, Morceaux de fruits frais, Achta et Miel.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Mocktails",
+  dishes: [
+    { name: "Le Hot Litchi", price: "3 500 FCFA", desc: "Pomme verte, Litchi et Piment.", img: "", accompText: "", accomp: [] },
+    { name: "Bloody Marry", price: "3 500 FCFA", desc: "Tomate, Piment, Poivre et Sel.", img: "", accompText: "", accomp: [] },
+    { name: "Le Passion", price: "4 000 FCFA", desc: "Purée de passion, Fraise, Orange et Citron.", img: "", accompText: "", accomp: [] },
+    { name: "Le Fresh", price: "4 000 FCFA", desc: "RedBull, Mangue et Passion.", img: "", accompText: "", accomp: [] },
+    { name: "SunRise", price: "4 000 FCFA", desc: "Grenadine, Pamplemousse, Orange et Ananas.", img: "", accompText: "", accomp: [] },
+    { name: "Strawberry Gum", price: "4 000 FCFA", desc: "Sirop de Chewing-Gum, Fraise et RedBull.", img: "", accompText: "", accomp: [] },
+    { name: "Frozen Margarita", price: "4 000 FCFA", desc: "Orange, Citron, Grenadine et Pamplemousse.", img: "", accompText: "", accomp: [] },
+    { name: "Virgin Mojito", price: "4 000 FCFA", desc: "Sprite, Sucre brun, Menthe fraiche, Citron et Sirop de canne.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Smoothies",
+  dishes: [
+    { name: "Peach on the beach", price: "4 000 FCFA", desc: "Jus d'orange, purée de pêche, Pamplemousse et Grenadine.", img: "", accompText: "", accomp: [] },
+    { name: "Virgin Pina Colada", price: "4 000 FCFA", desc: "Ananas, Vanille et Coco.", img: "", accompText: "", accomp: [] },
+    { name: "Le Blue Hawaien", price: "4 000 FCFA", desc: "Jus de citron, Coco, Purée d'ananas et curacao.", img: "", accompText: "", accomp: [] },
+    { name: "Le Tutti Frutti", price: "4 000 FCFA", desc: "Jus d'orange, Jus d'ananas, purée de Myrtilles et Fruits rouges.", img: "", accompText: "", accomp: [] },
+    { name: "Le Tropical", price: "4 000 FCFA", desc: "Purée de mangue, Ananas, Passion et Coco.", img: "", accompText: "", accomp: [] },
+    { name: "Le Exotique", price: "4 000 FCFA", desc: "Purée de mangue, Ananas et Passion.", img: "", accompText: "", accomp: [] },
+    { name: "Le Solo", price: "4 000 FCFA", desc: "Pêche, Mangue, Fraise ou Passion au choix.", img: "", accompText: "", accomp: [] },
+    { name: "Funky Monkey", price: "4 000 FCFA", desc: "Coco, Chocolat et Banane.", img: "", accompText: "", accomp: [] },
+    { name: "Summer Peach", price: "4 000 FCFA", desc: "Mangue, Passion et pêche.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Soft Drinks",
+  dishes: [
+    { name: "Coca", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Fanta", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Sprite", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Vimto", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Coca Zéro", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Schwepps Agrume", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Schwepps Citron", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Pepsi", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Pepsi Max", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Seven Up", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Thé glacé maison Pêche", price: "2 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Thé glacé maison Citron", price: "2 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Perrier", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "RedBull", price: "2 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Eau Kirène PM", price: "1 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Eau Kirène GM", price: "1 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Eau Pierval PM", price: "1 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Eau Pierval GM", price: "1 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Eau Gazeuse", price: "2 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Hot Drinks",
+  dishes: [
+    { name: "Expresso", price: "2 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Double Expresso", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Café turc", price: "2 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Chocolat Chaud", price: "2 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Café Latté", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Moka Latté", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Cappuccino", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Thé au choix", price: "2 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Thé arabe", price: "2 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Caramel Macchiato", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "American Coffee", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Nescafé", price: "2 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Gingembre au miel", price: "2 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Théière (4 Tasses)", price: "4 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Théière (6 Tasses)", price: "6 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Frappes",
+  dishes: [
+    { name: "Frappicino classique", price: "3 000 FCFA", desc: "Lait, Café, Vanille, Glaçons et Chantilly.", img: "", accompText: "", accomp: [] },
+    { name: "Ice Coffee", price: "3 000 FCFA", desc: "Café, Lait, Glaçons et Sirop de sucre.", img: "", accompText: "", accomp: [] },
+    { name: "Frappicino classique", price: "3 000 FCFA", desc: "Lait, Café, Vanille, Glaçons et Chantilly.", img: "", accompText: "", accomp: [] },
+    { name: "Moka frappé", price: "3 500 FCFA", desc: "Chocolat noir, Café, Lait, Glaçons et Chantilly.", img: "", accompText: "", accomp: [] },
+    { name: "Caramel frappé", price: "3 500 FCFA", desc: "Sucre, Caramel, Café, Lait, Glaçons et Chantilly.", img: "", accompText: "", accomp: [] },
+    { name: "Café Latté", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Hazelnut Frappé", price: "3 500 FCFA", desc: "Sirop d'amande, Sirop de noisettes, Lait et café.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Jus de Fruits Frais",
+  dishes: [
+    { name: "Orange pressé", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Citron pressé", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Pamplemousse pressé", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Jus de mangue", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Jus de Fraise", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Citronnade à la menthe", price: "3 500 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Jus de Pomme", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] },
+    { name: "Jus de Carotte", price: "3 000 FCFA", desc: "", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+{
+  category: "Jus locaux",
+  dishes: [
+    { name: "Jus de bissap", price: "1 500 FCFA", desc: "Frais et naturel, fait maison.", img: "", accompText: "", accomp: [] },
+    { name: "Jus de bouye", price: "1 500 FCFA", desc: "Frais et naturel, fait maison.", img: "", accompText: "", accomp: [] },
+    { name: "Jus de ditakh", price: "1 500 FCFA", desc: "Frais et naturel, fait maison.", img: "", accompText: "", accomp: [] },
+    { name: "Jus de tamarin", price: "1 500 FCFA", desc: "Frais et naturel, fait maison.", img: "", accompText: "", accomp: [] },
+    { name: "Jus de gingembre", price: "1 500 FCFA", desc: "Frais et naturel, fait maison.", img: "", accompText: "", accomp: [] }
+  ]
+}
+
+
+
+</script>
+</body>
+</html>
+

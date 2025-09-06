@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L'Orientale — Générateur QR_Code</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <style>
+    :root{
+      --navy:#0b3b66;
+      --accent:#e5b45f;
+      --radius:18px;
+      --shadow:0 10px 30px rgba(11,59,102,0.15);
+      --white:#ffffff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      background:linear-gradient(180deg, var(--navy) 0%, #113a6c 35%, #173c61 100%);
+      color:var(--white);
+      font-family:Inter,system-ui;
+    }
+    .wrap{min-height:100dvh;display:grid;place-items:center;padding:24px}
+    .card{
+      width:min(800px,100%);
+      background:rgba(255,255,255,0.06);
+      backdrop-filter:blur(8px);
+      border:1px solid rgba(255,255,255,0.15);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:24px;
+    }
+    h1{font-family:"Playfair Display",serif;font-size:clamp(24px,5vw,36px);margin-top:0}
+    label{display:block;margin:10px 0 6px}
+    input{
+      padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);
+      background:rgba(255,255,255,0.1);color:#fff;width:100%;font-size:16px
+    }
+    .btn{background:var(--accent);border:none;padding:12px 16px;margin-top:12px;border-radius:12px;cursor:pointer;font-weight:600}
+    .btn:hover{opacity:0.9}
+    #qrCanvas{margin-top:20px;display:block}
+    .note{font-size:14px;opacity:0.85;margin-top:8px}
+    #downloadBtn{
+        border:none;padding:12px 16px;margin-top:12px;border-radius:12px;cursor:pointer;font-weight:600;
+        background-color:yellowgreen;
+    }
+    footer{text-align:center;font-size:12px;opacity:0.7;margin-top:20px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Générateur de QR — L'Orientale</h1>
+      <p class="note">Entrez un numéro de table pour générer son QR unique. Le client n'aura qu'à scanner le code affiché.</p>
+      <label for="tableId">Numéro de table ex: T1(Salle intérieure), TE12(Terrasse)</label>
+      <input type="text" id="tableId" placeholder="TE2…" />
+
+      <button class="btn" id="btnGen">Générer le QR</button>
+      <button id="downloadBtn" style="display:none;" onclick="downloadQR()">Télécharger QR Code</button>
+
+      <canvas id="qrCanvas"></canvas>
+
+      <p class="note">Le QR encode l'URL du menu digital avec l'identifiant de table.</p>
+    </div>
+  </div>
+  <footer>© <span id="year"></span> L'Orientale • Générateur de QR</footer>
+
+  <script>
+    document.getElementById('year').textContent=new Date().getFullYear();
+
+    const btn=document.getElementById('btnGen');
+    const t="";
+    
+    btn.addEventListener('click',()=>{
+      const t=document.getElementById('tableId').value.trim().toUpperCase();
+      //if(/^T\d{2}$/.test(t)){
+        //alert('⚠️ Le format doit être T1, TE2…');
+        //return;
+      //}
+      // Exemple : créer une URL avec paramètre t
+      const url=` http://192.168.54.202:53588?t=${t}`;
+      QRCode.toCanvas(document.getElementById('qrCanvas'),url,
+      {width:220,color:{dark:'#0b3b66',light:'#fff'}
+    },
+    function (error) {
+        if(error) alert('Erreur génération QR');
+        else{
+            document.getElementById("downloadBtn").style.display = "inline-block";
+        }
+      });
+    });
+
+        function downloadQR() {
+      const t=document.getElementById('tableId').value.trim().toUpperCase();
+      const canvas = document.getElementById("qrCanvas");
+      const link = document.createElement("a");
+      link.download = `QR_Table_${t}.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+    
+  </script>
+</body>
+</html>
